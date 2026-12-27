@@ -1,5 +1,5 @@
 import "server-only";
-import { inArray } from "drizzle-orm";
+import { asc, eq, gte, inArray } from "drizzle-orm";
 import { BOOKING_NIGHTS, nextOpenDates, restaurantToday, type Night } from "../booking";
 import { getDb } from "./client";
 import { bookings } from "./schema";
@@ -28,4 +28,22 @@ export async function saveBooking(booking: Omit<typeof bookings.$inferInsert, "i
     .onConflictDoNothing({ target: [bookings.date, bookings.tableId] })
     .returning({ id: bookings.id });
   return saved.length > 0;
+}
+
+/** Bookings from tonight on, with guests' contact details. Check isOwner() before calling this. */
+export async function getUpcomingBookings() {
+  const url = process.env.DATABASE_URL;
+  if (!url) return [];
+  return getDb(url)
+    .select()
+    .from(bookings)
+    .where(gte(bookings.date, restaurantToday()))
+    .orderBy(asc(bookings.date), asc(bookings.tableId));
+}
+
+/** Check isOwner() before calling this. */
+export async function deleteBooking(id: number) {
+  const url = process.env.DATABASE_URL;
+  if (!url) throw new Error("DATABASE_URL is not set.");
+  await getDb(url).delete(bookings).where(eq(bookings.id, id));
 }

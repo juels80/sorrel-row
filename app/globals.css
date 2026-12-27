@@ -117,3 +117,12 @@ footer{display:flex;flex-wrap:wrap;gap:8px 48px;justify-content:space-between;ma
 .glass{margin-top:12px;color:var(--soft)}
 .panel{padding:clamp(24px,4vw,48px);align-self:start}
 .error{font-size:15px;margin-top:8px}
+
+/* ---------- Owner's bookings page ---------- */
+.plain{min-height:44px;padding:0;background:none;border:0;text-decoration:underline;text-underline-offset:5px}
+.plain:disabled{opacity:.5;cursor:not-allowed}
+.night{margin-top:56px}.night>p{color:var(--soft);margin-top:8px}
+.night ul{list-style:none;margin:20px 0 0;padding:0}
+.night li{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 32px;padding:20px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.night li a{display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:760px){.night li{grid-template-columns:minmax(0,1fr)}}
