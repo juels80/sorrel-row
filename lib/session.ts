@@ -25,8 +25,14 @@ function same(a: string, b: string) {
 const sign = (expires: string, password: string) =>
   createHmac("sha256", password).update(`owner-session:${expires}`).digest("base64url");
 
-export function canSignIn() {
-  return ownerPassword() !== null;
+/** Why nobody can sign in, or null if they can. Never includes the password or its length. */
+export function signInProblem(): string | null {
+  if (ownerPassword()) return null;
+  if (process.env.ADMIN_PASSWORD) return `ADMIN_PASSWORD is set, but it is shorter than ${MIN_LENGTH} characters.`;
+  // Names only, to catch a typo. This goes to the server log, not the page.
+  const similar = Object.keys(process.env).filter((name) => /admin/i.test(name));
+  console.warn("ADMIN_PASSWORD is not set. Similar names:", similar.map((name) => JSON.stringify(name)).join(", ") || "none");
+  return "ADMIN_PASSWORD is not set for this deployment.";
 }
 
 export async function isOwner(): Promise<boolean> {

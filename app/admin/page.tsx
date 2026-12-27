@@ -5,7 +5,7 @@ import { CancelBooking } from "@/components/cancel-booking";
 import { SignInForm } from "@/components/sign-in-form";
 import { diningTables, formatNight, pairings } from "@/lib/booking";
 import { getUpcomingBookings } from "@/lib/db/bookings";
-import { canSignIn, isOwner } from "@/lib/session";
+import { isOwner, signInProblem } from "@/lib/session";
 import { signOut } from "./actions";
 
 export const metadata: Metadata = { title: "Bookings", robots: { index: false, follow: false } };
@@ -26,11 +26,8 @@ export default function AdminPage() {
 async function Admin() {
   await connection(); // Sessions and "upcoming" depend on the time, so wait for a real visit.
   if (!(await isOwner())) {
-    return canSignIn() ? (
-      <SignInForm />
-    ) : (
-      <p className="lead">Signing in is off until ADMIN_PASSWORD is set to at least 16 characters.</p>
-    );
+    const problem = signInProblem();
+    return problem ? <p className="lead">Signing in is off. {problem}</p> : <SignInForm />;
   }
 
   const bookings = await getUpcomingBookings();
