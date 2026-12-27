@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { courses, dishFor } from "@/lib/menu";
+import { dishFor } from "@/lib/menu";
 import { Choices } from "./choices";
 import { Photo } from "./photo";
 import { useVisit } from "./visit-provider";
 
 export function MenuExplorer() {
-  const { course, vegetarian, pairing, dish, update } = useVisit();
+  const { courses, course, vegetarian, pairing, dish, update } = useVisit();
   const [picked, setPicked] = useState(0);
   const [showTip, setShowTip] = useState(true);
 
@@ -37,9 +37,9 @@ export function MenuExplorer() {
       </div>
       <div className="two">
         <div>
-          {courses.map((_, i) => (
+          {courses.map((c, i) => (
             <button key={i} type="button" className="c" aria-pressed={i === course} onClick={() => change({ course: i })}>
-              {dishFor(i, vegetarian).name}
+              {dishFor(c, vegetarian).name}
             </button>
           ))}
           <div className="about" aria-live="polite">

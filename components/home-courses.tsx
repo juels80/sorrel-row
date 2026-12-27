@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useRef } from "react";
-import { courses, dishFor } from "@/lib/menu";
+import { dishFor } from "@/lib/menu";
 import { Photo } from "./photo";
 import { useVisit } from "./visit-provider";
 
 export function CourseFlipper() {
-  const { course, dish, update } = useVisit();
+  const { courses, course, dish, update } = useVisit();
   const touchStart = useRef(0);
   const step = (by: number) => update({ course: (course + by + courses.length) % courses.length });
 
@@ -32,11 +32,11 @@ export function CourseFlipper() {
 }
 
 export function CourseStrip() {
-  const { course, vegetarian, update } = useVisit();
+  const { courses, course, vegetarian, update } = useVisit();
   return (
     <div className="five">
-      {courses.map((_, i) => {
-        const dish = dishFor(i, vegetarian);
+      {courses.map((c, i) => {
+        const dish = dishFor(c, vegetarian);
         return (
           <Link key={i} href="/menu" aria-current={i === course || undefined} onClick={() => update({ course: i })}>
             <Photo src={dish.photo} alt="" sizes="(max-width: 640px) 56vw, 20vw" />

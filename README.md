@@ -19,12 +19,30 @@ Open http://localhost:3000. The page updates as you save files.
 | `npm run build` | Checks the types and builds the live version |
 | `npm start` | Runs the built version |
 | `npm run lint` | Looks for common mistakes |
+| `npm run db:local` | Runs a small Postgres database on your computer |
+| `npm run db:setup` | Creates or updates the tables, and adds the starter menu if there is none |
+| `npm run db:generate` | Writes a migration after you change `lib/db/schema.ts` |
+
+## The database
+
+The menu lives in Postgres. Without a `DATABASE_URL` the site still runs, showing the starter menu.
+
+To use a database on your computer:
+
+1. Copy `.env.example` to `.env.local`.
+2. Run `npm run db:local` and leave it running.
+3. In a second terminal, run `npm run db:setup`, then `npm run dev`.
+
+For the live site, create a hosted Postgres database, run `npm run db:setup` against it, and set `DATABASE_URL` where the site is hosted before deploying. Once that is set, the build needs to reach the database.
+
+Menu changes in the database show on the site within about an hour, or straight away after a new build.
 
 ## Where things are
 
 | To change | Open |
 | --- | --- |
-| Dishes, ingredients, photo dots, drinks | `lib/menu.ts` |
+| Dishes, ingredients, photo dots, drinks | The database. A new one starts from `lib/db/starter-menu.ts` |
+| Database tables | `lib/db/schema.ts` |
 | Prices, tables, opening days | `lib/booking.ts` |
 | Colors for each dish, and all styling | `app/globals.css` |
 | The text on a page | `app/<page>/page.tsx` or its file in `components/` |
@@ -34,7 +52,7 @@ Open http://localhost:3000. The page updates as you save files.
 
 ## What is real so far
 
-The design and every interaction work. Nothing is saved yet: `lib/nights.ts` holds sample availability, and the three forms stop after checking what was typed. Comments mark where the later steps plug in.
+The design and every interaction work. The menu comes from the database. Nothing guests enter is saved yet: `lib/nights.ts` holds sample availability, and the three forms stop after checking what was typed. Comments mark where the later steps plug in.
 
 ## Photos
 

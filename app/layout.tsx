@@ -4,17 +4,19 @@ import "@fontsource/hedvig-letters-serif/latin-400.css";
 import "./globals.css";
 import { Header } from "@/components/header";
 import { VisitProvider } from "@/components/visit-provider";
+import { getMenu } from "@/lib/db/menu";
 
 export const metadata: Metadata = {
   title: { default: "Sorrel Row", template: "%s | Sorrel Row" },
   description: "A concept website for an invented fine dining restaurant: five plates, one seating, seven o’clock.",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const courses = await getMenu();
   return (
     <html lang="en" data-pal="wine" data-scroll-behavior="smooth">
       <body>
-        <VisitProvider>
+        <VisitProvider courses={courses}>
           <Header />
           <main>{children}</main>
         </VisitProvider>

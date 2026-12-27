@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { DINNER_PRICE, dinnerTotal, dollars } from "@/lib/booking";
-import { courses } from "@/lib/menu";
 import { Choices } from "./choices";
 import { Photo } from "./photo";
+import { useVisit } from "./visit-provider";
 
 const amounts = [
   { value: DINNER_PRICE, label: `${dollars(DINNER_PRICE)}, one dinner` },
@@ -13,6 +13,7 @@ const amounts = [
 ];
 
 export function GiftDesigner() {
+  const { courses } = useVisit();
   const [amount, setAmount] = useState(amounts[1].value);
   const [front, setFront] = useState(1);
   const [to, setTo] = useState("Maya");

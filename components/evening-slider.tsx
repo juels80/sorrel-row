@@ -32,7 +32,7 @@ function lightAt(progress: number) {
 }
 
 export function EveningSlider() {
-  const { vegetarian } = useVisit();
+  const { courses, vegetarian } = useVisit();
   const [value, setValue] = useState(STEP);
 
   const at = value / STEP;
@@ -41,7 +41,7 @@ export function EveningSlider() {
   const after = Math.round(minutes / 5) * 5;
   const current = Math.floor(at);
   const stop = stops[current];
-  const dish = stop.course === undefined ? null : dishFor(stop.course, vegetarian);
+  const dish = stop.course === undefined ? null : dishFor(courses[stop.course], vegetarian);
 
   return (
     <section className="dark">
