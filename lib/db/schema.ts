@@ -1,9 +1,11 @@
 // The database tables. After changing this file, run `npm run db:generate` to write the migration.
 import { relations, sql } from "drizzle-orm";
-import { boolean, check, integer, pgEnum, pgTable, text, unique } from "drizzle-orm/pg-core";
+import { boolean, check, date, integer, pgEnum, pgTable, text, timestamp, unique } from "drizzle-orm/pg-core";
+import { pairingIds } from "../booking";
 import { palettes } from "../menu";
 
 export const paletteEnum = pgEnum("palette", palettes);
+export const pairingEnum = pgEnum("pairing", pairingIds);
 
 export const courses = pgTable("courses", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
@@ -45,6 +47,27 @@ export const ingredients = pgTable(
     check("ingredients_on_photo", sql`${t.x} between 0 and 100 and ${t.y} between 0 and 100`),
   ],
 );
+
+/**
+ * To cancel a booking, delete its row. That frees the table.
+ * It holds names and phone numbers, so row-level security shuts out every database role except the owner, which the site uses.
+ */
+export const bookings = pgTable(
+  "bookings",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    date: date({ mode: "string" }).notNull(),
+    /** A table id from `diningTables` in lib/booking.ts. */
+    tableId: integer("table_id").notNull(),
+    party: integer().notNull(),
+    pairing: pairingEnum().notNull(),
+    name: text().notNull(),
+    phone: text().notNull(),
+    requests: text().notNull().default(""),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [unique("bookings_one_per_table").on(t.date, t.tableId), check("bookings_party_size", sql`${t.party} > 0`)],
+).enableRLS();
 
 export const coursesRelations = relations(courses, ({ many }) => ({ dishes: many(dishes) }));
 export const dishesRelations = relations(dishes, ({ one, many }) => ({

@@ -8,6 +8,13 @@
       "when": 1798332305977,
       "tag": "0000_menu",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798334149225,
+      "tag": "0001_bookings",
+      "breakpoints": true
     }
   ]
 }

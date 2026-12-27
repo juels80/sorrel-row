@@ -1,6 +1,6 @@
 export type ContactErrors = { name?: string; phone?: string };
 
-/** Used in the browser now, and again on the server from step 4. */
+/** Used in the browser, and again on the server. */
 export function checkContact(name: string, phone: string): ContactErrors {
   const errors: ContactErrors = {};
   if (!name.trim()) errors.name = "Please add a name.";

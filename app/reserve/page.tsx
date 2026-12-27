@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { ReserveForm } from "@/components/reserve-form";
-import { getNights } from "@/lib/nights";
+import { getNights } from "@/lib/db/bookings";
 
 export const metadata: Metadata = { title: "Reserve" };
 
@@ -20,7 +20,7 @@ export default function ReservePage() {
 
 async function Reserve() {
   await connection(); // The open nights depend on today's date, so work them out per visit.
-  return <ReserveForm nights={getNights()} />;
+  return <ReserveForm nights={await getNights()} />;
 }
 
 function Loading() {

@@ -1,12 +1,15 @@
-// Prices, tables and opening nights. Shared by the pages and, from step 4, the server.
+// Prices, tables and opening nights. Shared by the pages and the server.
 
 export const DINNER_PRICE = 165;
 export const ROOM_FEE = 600;
 export const MAX_PARTY = 6;
+/** How many open evenings ahead guests can book. */
+export const BOOKING_NIGHTS = 8;
 export const PRIVATE_MIN = 8;
 export const PRIVATE_MAX = 22;
 
-export type Pairing = "none" | "wine" | "alcohol-free";
+export const pairingIds = ["none", "wine", "alcohol-free"] as const;
+export type Pairing = (typeof pairingIds)[number];
 
 export const pairings: { id: Pairing; label: string; price: number }[] = [
   { id: "none", label: "None", price: 0 },
