@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "vercel-build": "npm run db:setup && next build",
     "start": "next start",
     "lint": "eslint",
     "db:local": "tsx scripts/db-local.ts",

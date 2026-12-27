@@ -6,6 +6,11 @@ import { starterMenu } from "../lib/db/starter-menu";
 
 async function main() {
   const url = process.env.DATABASE_URL;
+  // Vercel runs this before each build. Only the live site may change tables, never a preview of unfinished work.
+  if (process.env.VERCEL && (!url || process.env.VERCEL_ENV !== "production")) {
+    console.log("Skipping database setup: this is a preview, or DATABASE_URL is not set.");
+    return;
+  }
   if (!url) throw new Error("DATABASE_URL is not set. Copy .env.example to .env.local first.");
   const db = connect(url);
 

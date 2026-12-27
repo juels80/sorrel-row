@@ -33,7 +33,7 @@ To use a database on your computer:
 2. Run `npm run db:local` and leave it running.
 3. In a second terminal, run `npm run db:setup`, then `npm run dev`.
 
-For the live site, create a hosted Postgres database, run `npm run db:setup` against it, and set `DATABASE_URL` where the site is hosted before deploying. Once that is set, the build needs to reach the database.
+The live site uses Neon Postgres, connected in the Vercel project, which sets `DATABASE_URL`. Each production deployment runs `npm run db:setup` before building, so the tables are created and updated for you. Preview deployments never change tables.
 
 Menu changes in the database show on the site within about an hour, or straight away after a new build.
 
