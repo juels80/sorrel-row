@@ -69,6 +69,21 @@ export const bookings = pgTable(
   (t) => [unique("bookings_one_per_table").on(t.date, t.tableId), check("bookings_party_size", sql`${t.party} > 0`)],
 ).enableRLS();
 
+/** Requests for a private dinner, from the Private page. Locked like bookings, for the same reason. */
+export const enquiries = pgTable(
+  "enquiries",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    guests: integer().notNull(),
+    pairing: pairingEnum().notNull(),
+    name: text().notNull(),
+    phone: text().notNull(),
+    occasion: text().notNull().default(""),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [check("enquiries_guests", sql`${t.guests} > 0`)],
+).enableRLS();
+
 export const coursesRelations = relations(courses, ({ many }) => ({ dishes: many(dishes) }));
 export const dishesRelations = relations(dishes, ({ one, many }) => ({
   course: one(courses, { fields: [dishes.courseId], references: [courses.id] }),

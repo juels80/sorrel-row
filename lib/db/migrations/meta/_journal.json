@@ -15,6 +15,13 @@
       "when": 1798334149225,
       "tag": "0001_bookings",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798343170282,
+      "tag": "0002_enquiries",
+      "breakpoints": true
     }
   ]
 }

@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import { deleteBooking } from "@/lib/db/bookings";
+import { deleteEnquiry } from "@/lib/db/enquiries";
 import { endSession, isOwner, startSession } from "@/lib/session";
 
 /** Returns a message if it didn't work. */
@@ -15,14 +16,22 @@ export async function signOut() {
   await endSession();
 }
 
-/** Returns a message if it didn't work. Anyone can call this directly, so it checks who is asking. */
 export async function cancelBooking(id: number): Promise<string> {
+  return removeAsOwner(id, deleteBooking);
+}
+
+export async function removeEnquiry(id: number): Promise<string> {
+  return removeAsOwner(id, deleteEnquiry);
+}
+
+/** Returns a message if it didn't work. Anyone can call the actions above directly, so this checks who is asking. */
+async function removeAsOwner(id: number, remove: (id: number) => Promise<void>): Promise<string> {
   if (!(await isOwner())) return "You’ve been signed out. Reload the page and sign in again.";
-  if (!Number.isInteger(id)) return "That booking wasn’t found.";
+  if (!Number.isInteger(id)) return "That wasn’t found.";
   try {
-    await deleteBooking(id);
+    await remove(id);
   } catch {
-    console.error("Booking not cancelled: the database didn't accept the change.");
+    console.error("Not removed: the database didn't accept the change.");
     return "That didn’t work. Please try again in a moment.";
   }
   refresh();

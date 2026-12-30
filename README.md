@@ -35,7 +35,7 @@ To use a database on your computer:
 
 The live site uses Neon Postgres, connected in the Vercel project, which sets `DATABASE_URL`. Each production deployment runs `npm run db:setup` before building, so the tables are created and updated for you. Preview deployments never change tables.
 
-Bookings go in the `bookings` table, one per table per night. See and cancel them at `/admin`, which needs an `ADMIN_PASSWORD` of at least 16 characters. Set it in Vercel for Production only, and in `.env.local` on your computer. Changing it signs everyone out. Without a `DATABASE_URL`, every table shows as free and bookings can't be saved.
+Bookings go in the `bookings` table, one per table per night. Private dinner enquiries go in `enquiries`. See and remove both at `/admin`, which needs an `ADMIN_PASSWORD` of at least 16 characters. Set it in Vercel for Production only, and in `.env.local` on your computer. Changing it signs everyone out. Without a `DATABASE_URL`, every table shows as free and bookings can't be saved.
 
 Menu changes in the database show on the site within about an hour, or straight away after a new build.
 
@@ -54,7 +54,7 @@ Menu changes in the database show on the site within about an hour, or straight 
 
 ## What is real so far
 
-The design and every interaction work. The menu comes from the database, and table bookings are saved there. The private dinner and gift card forms still stop after checking what was typed. Comments mark where the later steps plug in.
+The design and every interaction work. The menu comes from the database, and table bookings and private dinner enquiries are saved there. The gift card form doesn’t save or charge anything. Comments mark where the later steps plug in.
 
 ## Photos
 

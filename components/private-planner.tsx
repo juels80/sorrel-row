@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { sendEnquiry } from "@/app/private/actions";
 import { DINNER_PRICE, PRIVATE_MAX, PRIVATE_MIN, ROOM_FEE, dollars, pairingPrice, privateTotal } from "@/lib/booking";
 import { checkContact, type ContactErrors } from "@/lib/contact";
 import { PairingChoice } from "./choices";
@@ -11,17 +12,39 @@ export function PrivatePlanner() {
   const { pairing } = useVisit();
   const [guests, setGuests] = useState(14);
   const [errors, setErrors] = useState<ContactErrors>({});
-  const [sent, setSent] = useState(false);
+  const [message, setMessage] = useState("");
+  const [sending, startSending] = useTransition();
 
   function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
     const data = new FormData(form);
-    const found = checkContact(String(data.get("name")), String(data.get("phone")));
-    setErrors(found);
-    const first = Object.keys(found)[0];
-    if (first) (form.elements.namedItem(first) as HTMLInputElement).focus();
-    setSent(!first); // Step 6 saves the enquiry here.
+    const name = String(data.get("name"));
+    const phone = String(data.get("phone"));
+    const occasion = String(data.get("occasion"));
+    const showErrors = (found: ContactErrors) => {
+      setErrors(found);
+      const first = Object.keys(found)[0];
+      if (first) (form.elements.namedItem(first) as HTMLInputElement).focus();
+      return Boolean(first);
+    };
+    setMessage("");
+    if (showErrors(checkContact(name, phone)) || sending) return;
+
+    startSending(async () => {
+      try {
+        const result = await sendEnquiry({ guests, pairing, name, phone, occasion });
+        if (result.ok) {
+          form.reset(); // So pressing the button again can't send the same enquiry twice.
+          setMessage("Your enquiry is saved. This is a concept site, so nobody will call.");
+        } else {
+          if (result.errors) showErrors(result.errors);
+          setMessage(result.message ?? "");
+        }
+      } catch {
+        setMessage("We couldn’t reach the restaurant. Check your connection and try again.");
+      }
+    });
   }
 
   return (
@@ -46,9 +69,12 @@ export function PrivatePlanner() {
           <ContactFields errors={errors} />
           <label htmlFor="occasion">What’s the occasion?</label>
           <input id="occasion" name="occasion" maxLength={120} />
-          <button className="btn">Send enquiry</button>
+          <p style={{ marginTop: 20 }}>
+            This is a concept site, so please use a made-up name and number. What you enter is saved.
+          </p>
+          <button className="btn" disabled={sending}>{sending ? "Sending…" : "Send enquiry"}</button>
           <p className="msg" role="status">
-            {sent && "On a live site this would go to the events team. This is a concept, so nothing was sent."}
+            {message}
           </p>
         </form>
       </div>
