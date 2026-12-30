@@ -2,14 +2,25 @@
 
 import { refresh } from "next/cache";
 import { deleteBooking } from "@/lib/db/bookings";
+import { causeOf } from "@/lib/db/client";
 import { deleteEnquiry } from "@/lib/db/enquiries";
+import { clearTries, countTry } from "@/lib/db/limits";
 import { endSession, isOwner, startSession } from "@/lib/session";
 
 /** Returns a message if it didn't work. */
 export async function signIn(_previous: string, data: FormData): Promise<string> {
   const password = data.get("password");
-  const ok = typeof password === "string" && (await startSession(password));
-  return ok ? "" : "That password isn’t right.";
+  try {
+    // Counted before the password is checked, so sending many guesses at once doesn't help.
+    const wait = await countTry("sign-in");
+    if (wait) return wait;
+    if (typeof password !== "string" || !(await startSession(password))) return "That password isn’t right.";
+    await clearTries("sign-in");
+    return "";
+  } catch (error) {
+    console.error("Sign-in not checked:", causeOf(error));
+    return "We couldn’t sign you in. Please try again in a moment.";
+  }
 }
 
 export async function signOut() {

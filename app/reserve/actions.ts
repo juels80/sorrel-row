@@ -5,6 +5,7 @@ import { BOOKING_NIGHTS, diningTables, nextOpenDates, pairings, restaurantToday,
 import { checkContact, cleanText, type ContactErrors } from "@/lib/contact";
 import { saveBooking } from "@/lib/db/bookings";
 import { causeOf } from "@/lib/db/client";
+import { countTry } from "@/lib/db/limits";
 
 export type BookingRequest = {
   date: string;
@@ -42,6 +43,8 @@ export async function requestTable(request: BookingRequest): Promise<BookingResu
   }
 
   try {
+    const wait = await countTry("booking");
+    if (wait) return { ok: false, message: wait };
     const saved = await saveBooking({ date, tableId, party, pairing, name, phone, requests });
     refresh(); // Sends the page the latest free tables.
     return saved ? { ok: true } : { ok: false, message: "Someone just took that table. Please choose another." };

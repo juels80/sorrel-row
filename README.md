@@ -35,7 +35,9 @@ To use a database on your computer:
 
 The live site uses Neon Postgres, connected in the Vercel project, which sets `DATABASE_URL`. Each production deployment runs `npm run db:setup` before building, so the tables are created and updated for you. Preview deployments never change tables.
 
-Bookings go in the `bookings` table, one per table per night. Private dinner enquiries go in `enquiries`. See and remove both at `/admin`, which needs an `ADMIN_PASSWORD` of at least 16 characters. Set it in Vercel for Production only, and in `.env.local` on your computer. Changing it signs everyone out. Without a `DATABASE_URL`, every table shows as free and bookings can't be saved.
+Bookings go in the `bookings` table, one per table per night. Private dinner enquiries go in `enquiries`. See and remove both at `/admin`, which needs an `ADMIN_PASSWORD` of at least 16 characters. Set it in Vercel for Production only, and in `.env.local` on your computer. Changing it signs everyone out. Without a `DATABASE_URL`, every table shows as free, bookings can't be saved and nobody can sign in at `/admin`.
+
+To slow down spam and password guessing, each visitor gets 5 bookings and 5 enquiries an hour, and 10 sign-in tries every 15 minutes. Change the numbers in `lib/db/limits.ts`. The counts are in the `rate_limits` table, which holds scrambled IP addresses, never real ones.
 
 Menu changes in the database show on the site within about an hour, or straight away after a new build.
 

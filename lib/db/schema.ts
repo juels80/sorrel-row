@@ -84,6 +84,14 @@ export const enquiries = pgTable(
   (t) => [check("enquiries_guests", sql`${t.guests} > 0`)],
 ).enableRLS();
 
+/** How often each visitor has tried something lately. See lib/db/limits.ts. */
+export const rateLimits = pgTable("rate_limits", {
+  /** What they tried, and a scrambled IP address. */
+  key: text().primaryKey(),
+  tries: integer().notNull(),
+  resetsAt: timestamp("resets_at", { withTimezone: true }).notNull(),
+}).enableRLS();
+
 export const coursesRelations = relations(courses, ({ many }) => ({ dishes: many(dishes) }));
 export const dishesRelations = relations(dishes, ({ one, many }) => ({
   course: one(courses, { fields: [dishes.courseId], references: [courses.id] }),
