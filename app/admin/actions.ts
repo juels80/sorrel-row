@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { deleteBooking } from "@/lib/db/bookings";
 import { causeOf } from "@/lib/db/client";
 import { deleteEnquiry } from "@/lib/db/enquiries";
+import { deleteGiftCard } from "@/lib/db/gift-cards";
 import { clearTries, countTry } from "@/lib/db/limits";
 import { endSession, isOwner, startSession } from "@/lib/session";
 
@@ -33,6 +34,10 @@ export async function cancelBooking(id: number): Promise<string> {
 
 export async function removeEnquiry(id: number): Promise<string> {
   return removeAsOwner(id, deleteEnquiry);
+}
+
+export async function removeGiftCard(id: number): Promise<string> {
+  return removeAsOwner(id, deleteGiftCard);
 }
 
 /** Returns a message if it didn't work. Anyone can call the actions above directly, so this checks who is asking. */

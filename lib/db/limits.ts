@@ -11,6 +11,7 @@ import { rateLimits } from "./schema";
 const limits = {
   booking: { tries: 5, minutes: 60 },
   enquiry: { tries: 5, minutes: 60 },
+  gift: { tries: 5, minutes: 60 },
   "sign-in": { tries: 10, minutes: 15 },
 };
 

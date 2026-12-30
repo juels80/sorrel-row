@@ -6,8 +6,9 @@ import { SignInForm } from "@/components/sign-in-form";
 import { diningTables, dollars, formatNight, pairings, privateTotal, restaurantToday, type Pairing } from "@/lib/booking";
 import { getUpcomingBookings } from "@/lib/db/bookings";
 import { getEnquiries } from "@/lib/db/enquiries";
+import { getGiftCards } from "@/lib/db/gift-cards";
 import { isOwner, signInProblem } from "@/lib/session";
-import { cancelBooking, removeEnquiry, signOut } from "./actions";
+import { cancelBooking, removeEnquiry, removeGiftCard, signOut } from "./actions";
 
 export const metadata: Metadata = { title: "Bookings", robots: { index: false, follow: false } };
 
@@ -31,7 +32,7 @@ async function Admin() {
     return problem ? <p className="lead">Signing in is off. {problem}</p> : <SignInForm />;
   }
 
-  const [bookings, enquiries] = await Promise.all([getUpcomingBookings(), getEnquiries()]);
+  const [bookings, enquiries, giftCards] = await Promise.all([getUpcomingBookings(), getEnquiries(), getGiftCards()]);
   const nights = Map.groupBy(bookings, (b) => b.date);
   const count = (n: number, thing: string) => `${n} ${thing}${n === 1 ? "" : "s"}`;
 
@@ -102,6 +103,38 @@ async function Admin() {
                 label="Delete enquiry"
                 about={q.name}
                 question="Delete this enquiry for good?"
+                confirm="Yes, delete it"
+              />
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section className="night">
+        <h2>Gift cards</h2>
+        <p>{giftCards.length ? "Newest first. Nothing was charged for these." : "None at the moment."}</p>
+        <ul>
+          {giftCards.map((g) => (
+            <li key={g.id}>
+              <div>
+                <h3>{dollars(g.amount)}</h3>
+                {g.code}
+              </div>
+              <div>
+                For {g.to}, from {g.from}
+                <br />
+                Made {formatNight(restaurantToday(g.createdAt), "short")}
+              </div>
+              <div>
+                {g.message || "No message"}
+                <br />
+                Front: {g.dish}
+              </div>
+              <ConfirmButton
+                id={g.id}
+                action={removeGiftCard}
+                label="Delete gift card"
+                about={g.to}
+                question="Delete this gift card for good?"
                 confirm="Yes, delete it"
               />
             </li>

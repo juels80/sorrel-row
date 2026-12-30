@@ -35,9 +35,9 @@ To use a database on your computer:
 
 The live site uses Neon Postgres, connected in the Vercel project, which sets `DATABASE_URL`. Each production deployment runs `npm run db:setup` before building, so the tables are created and updated for you. Preview deployments never change tables.
 
-Bookings go in the `bookings` table, one per table per night. Private dinner enquiries go in `enquiries`. See and remove both at `/admin`, which needs an `ADMIN_PASSWORD` of at least 16 characters. Set it in Vercel for Production only, and in `.env.local` on your computer. Changing it signs everyone out. Without a `DATABASE_URL`, every table shows as free, bookings can't be saved and nobody can sign in at `/admin`.
+Bookings go in the `bookings` table, one per table per night. Private dinner enquiries go in `enquiries`, and gift cards in `gift_cards`. See and remove them all at `/admin`, which needs an `ADMIN_PASSWORD` of at least 16 characters. Set it in Vercel for Production only, and in `.env.local` on your computer. Changing it signs everyone out. Without a `DATABASE_URL`, every table shows as free, nothing can be saved and nobody can sign in at `/admin`.
 
-To slow down spam and password guessing, each visitor gets 5 bookings and 5 enquiries an hour, and 10 sign-in tries every 15 minutes. Change the numbers in `lib/db/limits.ts`. The counts are in the `rate_limits` table, which holds scrambled IP addresses, never real ones.
+To slow down spam and password guessing, each visitor gets 5 bookings, 5 enquiries and 5 gift cards an hour, and 10 sign-in tries every 15 minutes. Change the numbers in `lib/db/limits.ts`. The counts are in the `rate_limits` table, which holds scrambled IP addresses, never real ones.
 
 Menu changes in the database show on the site within about an hour, or straight away after a new build.
 
@@ -48,6 +48,7 @@ Menu changes in the database show on the site within about an hour, or straight 
 | Dishes, ingredients, photo dots, drinks | The database. A new one starts from `lib/db/starter-menu.ts` |
 | Database tables | `lib/db/schema.ts` |
 | Prices, tables, opening days | `lib/booking.ts` |
+| Gift card amounts | `lib/gift.ts` |
 | Colors for each dish, and all styling | `app/globals.css` |
 | The text on a page | `app/<page>/page.tsx` or its file in `components/` |
 | Photos | `public/img/` |
@@ -56,7 +57,7 @@ Menu changes in the database show on the site within about an hour, or straight 
 
 ## What is real so far
 
-The design and every interaction work. The menu comes from the database, and table bookings and private dinner enquiries are saved there. The gift card form doesn’t save or charge anything. Comments mark where the later steps plug in.
+The design and every interaction work. The menu comes from the database, and table bookings, private dinner enquiries and gift cards are saved there. Each gift card gets its own code, but nothing is charged and the codes can’t be spent.
 
 ## Photos
 

@@ -9,15 +9,16 @@ export function ContactFields({ errors }: { errors: ContactErrors }) {
   );
 }
 
-function Field({ name, label, error, ...input }: { name: string; label: string; error?: string } & React.ComponentProps<"input">) {
+/** A labelled text box that can show what's wrong with it. */
+export function Field({ name, label, error, ...input }: { name: string; label: string; error?: string } & React.ComponentProps<"input">) {
   return (
     <div>
       <label htmlFor={name}>{label}</label>
       <input
+        maxLength={80}
         {...input}
         id={name}
         name={name}
-        maxLength={80}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${name}-error` : undefined}
       />

@@ -84,6 +84,24 @@ export const enquiries = pgTable(
   (t) => [check("enquiries_guests", sql`${t.guests} > 0`)],
 ).enableRLS();
 
+/** Cards made on the Gifts page. Nothing is charged for them. Locked like bookings, because of the names and codes. */
+export const giftCards = pgTable(
+  "gift_cards",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    code: text().notNull().unique(),
+    /** In whole dollars. */
+    amount: integer().notNull(),
+    /** The name of the dish on the front, kept as it was, since the menu changes. */
+    dish: text().notNull(),
+    to: text().notNull(),
+    from: text().notNull(),
+    message: text().notNull().default(""),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [check("gift_cards_amount", sql`${t.amount} > 0`)],
+).enableRLS();
+
 /** How often each visitor has tried something lately. See lib/db/limits.ts. */
 export const rateLimits = pgTable("rate_limits", {
   /** What they tried, and a scrambled IP address. */
