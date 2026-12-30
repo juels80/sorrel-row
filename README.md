@@ -48,7 +48,9 @@ Menu changes in the database show on the site within about an hour, or straight 
 
 The first time, run `npx playwright install chromium` to get the browser. When a test fails, `npx playwright show-report` shows what happened, step by step.
 
-Run `npm test` before you push to `main`, since that updates the live site.
+GitHub also runs them on every pull request (see `.github/workflows/test.yml`). To use that, push your work to a branch, open a pull request, and merge it once the tests pass. If one fails, the run's page has a `playwright-report` to download.
+
+Pushing straight to `main` skips this and updates the live site, so run `npm test` yourself first if you do.
 
 ## Where things are
 
