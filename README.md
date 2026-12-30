@@ -19,6 +19,7 @@ Open http://localhost:3000. The page updates as you save files.
 | `npm run build` | Checks the types and builds the live version |
 | `npm start` | Runs the built version |
 | `npm run lint` | Looks for common mistakes |
+| `npm test` | Builds the site and checks it in a real browser |
 | `npm run db:local` | Runs a small Postgres database on your computer |
 | `npm run db:setup` | Creates or updates the tables, and adds the starter menu if there is none |
 | `npm run db:generate` | Writes a migration after you change `lib/db/schema.ts` |
@@ -40,6 +41,14 @@ Bookings go in the `bookings` table, one per table per night. Private dinner enq
 To slow down spam and password guessing, each visitor gets 5 bookings, 5 enquiries and 5 gift cards an hour, and 10 sign-in tries every 15 minutes. Change the numbers in `lib/db/limits.ts`. The counts are in the `rate_limits` table, which holds scrambled IP addresses, never real ones.
 
 Menu changes in the database show on the site within about an hour, or straight away after a new build.
+
+## The tests
+
+`npm test` builds the site, opens it in a browser and tries everything: booking, enquiring, gift cards, the owner's page and the limits. The tests are in `tests/`. They start their own empty database in memory and throw it away afterwards, so they never touch your local database or the live one.
+
+The first time, run `npx playwright install chromium` to get the browser. When a test fails, `npx playwright show-report` shows what happened, step by step.
+
+Run `npm test` before you push to `main`, since that updates the live site.
 
 ## Where things are
 

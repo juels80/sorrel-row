@@ -8,6 +8,7 @@
     "vercel-build": "npm run db:setup && next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "playwright test",
     "db:local": "tsx scripts/db-local.ts",
     "db:generate": "drizzle-kit generate",
     "db:setup": "tsx --env-file-if-exists=.env.local scripts/db-setup.ts"
@@ -24,6 +25,7 @@
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",
     "@electric-sql/pglite-socket": "^0.3.5",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^20",
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
