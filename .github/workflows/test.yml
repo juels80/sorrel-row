@@ -1,0 +1,40 @@
+# Runs the tests on every pull request, so problems show up before they reach the live site.
+name: Tests
+
+on:
+  pull_request:
+  workflow_dispatch: # Adds a "Run workflow" button on the Actions tab.
+
+permissions:
+  contents: read
+
+# A new push to the same pull request replaces the run before it.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npx playwright install --with-deps --only-shell chromium
+      # The tests bring their own database and password, so this needs no secrets.
+      - run: npm test
+      - name: Keep the report if a test failed
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7
